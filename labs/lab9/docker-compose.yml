@@ -1,0 +1,42 @@
+# Lab Injection — Hack and Fix (GI2)
+# Appli volontairement vulnérable. À n'utiliser QUE dans ce lab, en local.
+services:
+
+  # Base de données : deux bases (app + rh) sur le même serveur MySQL.
+  # Le compte applicatif est volontairement sur-privilégié (accès aux deux
+  # bases) : c'est ce qui rendra l'UNION cross-base possible à l'exercice 1.
+  db:
+    build: ./db
+    container_name: injlab-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+    # Port exposé uniquement pour inspection facultative (DBeaver, mysql CLI).
+    ports:
+      - "3306:3306"
+    networks: [labnet]
+
+  # Cible : l'appli web vulnérable.
+  # Le conteneur fait tourner Apache+PHP ET un serveur SSH, et héberge des
+  # comptes système : la même machine est attaquée par l'injection de commande
+  # (lecture de /etc/passwd) puis par le brute force SSH.
+  web:
+    build: ./web
+    container_name: injlab-web
+    depends_on: [db]
+    ports:
+      - "8080:80"     # http://localhost:8080  -> l'appli
+      - "2222:22"     # ssh -p 2222 user@localhost -> cible du brute force
+    networks: [labnet]
+
+  # Poste de l'attaquant : réceptionne les cookies volés par l'XSS
+  # et héberge les scripts Python de brute force.
+  attaquant:
+    build: ./attaquant
+    container_name: injlab-attaquant
+    ports:
+      - "8081:80"     # http://localhost:8081/cookies.php -> cookies récoltés
+    networks: [labnet]
+
+networks:
+  labnet:
+    driver: bridge
