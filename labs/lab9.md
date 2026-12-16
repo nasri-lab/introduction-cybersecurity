@@ -8,11 +8,38 @@
 
 ---
 
-## Démarrer le lab
+# 📥 À faire avant la séance
+
+Ces étapes demandent **Internet** et prennent du temps : faites-les **chez vous, avant la séance**. En cours, le démarrage sera instantané et ne nécessitera plus de réseau.
+
+### 1. Installer Docker
+**Docker Desktop** (Windows, macOS) : https://www.docker.com/products/docker-desktop/ . Sous Linux : Docker Engine et le plugin `docker compose`.
+
+### 2. Récupérer le dossier du lab
+Récupérez le dossier **`lab9`** du dépôt du cours (bouton **Code › Download ZIP**, ou `git clone https://github.com/nasri-lab/introduction-cybersecurity.git`), puis ouvrez un terminal **dans `labs/lab9`**.
+
+### 3. Télécharger et construire les images
+C'est l'étape qui télécharge tout (images de base + paquets). Dans `labs/lab9` :
+```powershell
+docker compose pull            # télécharge l'image phpMyAdmin
+docker compose build           # construit web / db / attaquant (télécharge php, mysql, python, paquets)
+```
+Vérifiez que les images sont en cache :
+```powershell
+docker images | findstr -i "lab9 phpmyadmin mysql php"   # PowerShell
+docker images | grep -Ei "lab9|phpmyadmin|mysql|php"     # bash
+```
+→ Vous devez voir les images `lab9-web`, `lab9-db`, `lab9-attaquant`, `phpmyadmin` et `mysql`.
+
+> Une fois cette étape faite, tout reste en cache local : la séance peut se dérouler **sans Internet**.
+
+---
+
+## Démarrer le lab (en séance)
 
 Dans un terminal, placez-vous dans le dossier **`lab9`**, puis :
 ```powershell
-docker compose up -d --build
+docker compose up -d
 docker compose ps
 ```
 → **`injlab-db`, `injlab-web`, `injlab-attaquant` à l'état `running`.**
@@ -30,6 +57,7 @@ Le lab met en scène **trois machines** : la cible (la boutique + son SSH), la b
 | http://localhost:8080 | **La cible** : la boutique *ShopLab* que vous allez attaquer. Vous arrivez sur sa page de connexion. |
 | http://localhost:8081/cookies.php | **Côté attaquant** : la page où atterrissent les cookies volés par l'XSS (étape 4). |
 | `ssh -p 2222 <user>@localhost` | **Le service SSH de la cible** : la porte attaquée par le brute force (étape 6). |
+| http://localhost:8082 | **phpMyAdmin** : pour visualiser le contenu des bases `app` et `rh` (login `root` / `rootpass`). |
 
 L'application est **unique** : tout commence par la **connexion**, et les fonctionnalités (recherche, livre d'or, diagnostic, admin) sont **à l'intérieur**, accessibles une fois authentifié. Vous ne connaissez aucun mot de passe : votre premier travail est justement d'entrer.
 
